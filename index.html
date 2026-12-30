@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stephen Dalley</title>
+
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #ffffff;
+      color: #000000;
+      font-size: 18px;
+      overflow-x: hidden;
+    }
+
+    .site-header {
+      --header-font-size: 14px;
+      position: fixed;
+      top: 2em;
+      left: 2em;
+      right: 2em;
+      z-index: 100;
+      pointer-events: none;
+      line-height: 1.4;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      row-gap: 0.25em;
+      column-gap: 2em;
+      font-size: var(--header-font-size);
+      color: #000000;
+    }
+
+    .site-header h1,
+    .site-header .header-desc,
+    .site-header .header-contact,
+    .site-header .header-contact a,
+    .view-toggle-btn {
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: 400;
+      line-height: inherit;
+      margin: 0;
+      color: #000000;
+    }
+
+    .site-header .header-contact a,
+    .view-toggle-btn {
+      display: inline-block;
+      background: none;
+      border: none;
+      border-left: 1px solid #000000;
+      padding: 0 0 0 0.5em;
+      text-decoration: none;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+
+    .view-toggle-btn {
+      margin-left: auto;
+    }
+
+    .gallery-stack {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .stack-item {
+      position: relative;
+      display: block;
+      margin-top: 0;
+      margin-bottom: 0;
+      padding: 0;
+      line-height: 0;
+      font-size: 0;
+    }
+
+    .stack-item img,
+    .stack-item video {
+      display: block;
+      width: 100%;
+      height: auto;
+      margin: 0;
+      padding: 0;
+      cursor: crosshair;
+    }
+
+    .hover-caption {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      margin: 1em;
+      width: fit-content;
+      background-color: #ffffff;
+      padding: 10px;
+      box-sizing: border-box;
+      white-space: normal;
+      word-break: normal;
+      overflow-wrap: break-word;
+      font-size: 14px;
+      line-height: 1.2;
+      font-weight: 400;
+      color: #000000;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.05s ease;
+      z-index: 50;
+    }
+
+    body:not(.grid-view) .stack-item:hover .hover-caption {
+      opacity: 1;
+    }
+
+    .grid-cursor-caption {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: fit-content;
+      max-width: 320px;
+      background-color: #ffffff;
+      padding: 10px;
+      box-sizing: border-box;
+      white-space: normal;
+      word-break: normal;
+      overflow-wrap: break-word;
+      font-size: 12px;
+      line-height: 1.2;
+      font-weight: 400;
+      color: #000000;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.05s ease;
+      z-index: 150;
+    }
+
+    body.grid-view .grid-cursor-caption.visible {
+      opacity: 1;
+    }
+
+    .mobile-fixed-caption {
+      display: none;
+    }
+
+    body.grid-view .gallery-stack {
+      display: grid;
+      grid-template-columns: repeat(var(--grid-cols, 8), 1fr);
+      align-items: start;
+    }
+
+    body.grid-view .stack-item {
+      width: 100% !important;
+      margin-left: 0 !important;
+      cursor: pointer;
+    }
+
+    body.grid-view .stack-item img,
+    body.grid-view .stack-item video {
+      cursor: pointer;
+    }
+
+    body.grid-view .hover-caption,
+    body.grid-view .mobile-fixed-caption {
+      display: none !important;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        font-size: 18px;
+      }
+
+      .site-header {
+        top: 1em;
+        left: 1em;
+        right: 1em;
+        line-height: 1.25;
+        flex-direction: column;
+        align-items: flex-start;
+        row-gap: 2px;
+        column-gap: 0;
+      }
+
+      .site-header .header-contact {
+        margin-top: 1em;
+        margin-bottom: 1.25em;
+      }
+
+      .view-toggle-btn {
+        position: fixed;
+        top: 1em;
+        right: 1em;
+        margin-left: 0;
+      }
+
+      .gallery-stack {
+        margin: 0 0 4em 0;
+      }
+
+      body.grid-view .gallery-stack {
+        margin-bottom: 0;
+      }
+
+      .hover-caption,
+      .grid-cursor-caption {
+        display: none !important;
+      }
+
+      .mobile-fixed-caption {
+        display: block;
+        position: fixed;
+        bottom: 1em;
+        left: 1em;
+        right: 1em;
+        z-index: 100;
+        font-size: 18px;
+        font-weight: 400;
+        line-height: 1.2;
+        color: #000000;
+        pointer-events: none;
+        white-space: normal;
+        word-break: break-word;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <h1>Stephen Dalley</h1>
+    <span class="header-desc">Graphic designer based in london</span>
+    <span class="header-contact"><a href="mailto:info@stephendalley.com">info@stephendalley.com</a></span>
+    <button type="button" class="view-toggle-btn" id="viewToggleBtn">Blocks</button>
+  </header>
+
+  <main class="gallery-stack" id="gallery"></main>
+
+  <div class="grid-cursor-caption" id="gridCursorCaption"></div>
+  <div class="mobile-fixed-caption" id="mobileCaption"></div>
+
+  <script>
+    const mediaFiles = [
+      "images/4th edition of cycling from a painting to the place the painting is of.jpg",
+      "images/A-Love-Letter-to-Cycling, Publication, 2024.jpg",
+      "images/A-Love-Letter-to-Cycling, Publication, Spine detail, 2024.jpg",
+      "images/BANG, Backstage-before-a-performance-of-Dirty-Corset, 2023.jpg",
+      "images/BANG, Wordmark, 2023.jpg",
+      "images/BILLY.forsale, Website Design, 2021.mov",
+      "images/Crit Club, Publication Tower, 2023.jpg",
+      "images/Crit Club, Publication, 2023.png",
+      "images/From-the-start,-I-told-myself-it-served-nothing-to-hide-in-the-wheels..jpg",
+      "images/Magda Butrym SS19 Lookbook, Publication, 2019 (At Assembly London).jpg",
+      "images/Mine, Others And Yours, Exhibition Design, 2017.jpg",
+      "images/Muddy Hell, Race Number, 2022.jpg",
+      "images/PACE Woodcut.jpg",
+      "images/Rapha Brevet AW23, Art Direction, 2023.mp4",
+      "images/Rapha Ice Dye Jersey, Garment Design, 2026.jpg",
+      "images/Rapha Ice Dye Jersey, Process scan, 2026.jpg",
+      "images/Rapha Ice Dye Jersey, Set Design, 2026.jpg",
+      "images/Rapha Ice Dye Jersey, Set Design, 2026.mov",
+      "images/Rapha Membership Pack, Packaging Design, 2021.jpg",
+      "images/Rapha Seamless Jersey, Garment Design, 2024.jpg",
+      "images/Rapha Spettacolo Collection, Miracoli embroidery sample, 2027.jpg",
+      "images/Rapha Spettacolo Collection, Musette, 2027.jpg",
+      "images/Rapha Story Labels, Selection, 2019–2026.jpg",
+      "images/Rapha Story-labels, Various.jpg",
+      "images/Rapha Story-labels.jpg",
+      "images/Rapha Swingtag, 2023.jpg",
+      "images/Stitches in Time, Exhibition Design, 2021.jpg",
+      "images/Susannah Bolton, Website Design, 2020.mov",
+      "images/Thinking Clearly, Type Design, 2022.mp4",
+      "images/Thinking Clearly, Type Design, Process, 2022.jpg"
+    ];
+
+    const gallery = document.getElementById('gallery');
+    const mobileCaption = document.getElementById('mobileCaption');
+    const gridCursorCaption = document.getElementById('gridCursorCaption');
+    const viewToggleBtn = document.getElementById('viewToggleBtn');
+
+    viewToggleBtn.addEventListener('click', () => {
+      const isGrid = document.body.classList.toggle('grid-view');
+      viewToggleBtn.textContent = isGrid ? 'Tower' : 'Blocks';
+      gridCursorCaption.classList.remove('visible');
+      if (!isGrid) {
+        updateCenterCaption();
+      }
+    });
+
+    function positionGridCaption(e) {
+      const offset = 12;
+      const rect = gridCursorCaption.getBoundingClientRect();
+      let left = e.clientX + offset;
+      let top = e.clientY + offset;
+
+      if (left + rect.width > window.innerWidth - 12) {
+        left = Math.max(12, e.clientX - rect.width - offset);
+      }
+      if (top + rect.height > window.innerHeight - 12) {
+        top = Math.max(12, e.clientY - rect.height - offset);
+      }
+
+      gridCursorCaption.style.left = `${left}px`;
+      gridCursorCaption.style.top = `${top}px`;
+    }
+
+    function shuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    const shuffled = shuffle(mediaFiles);
+
+    const baseDesktopWidth = 1440;
+    const minWidth = 360;
+    const maxWidth = 960;
+    const stackItems = [];
+
+    shuffled.forEach(mediaPath => {
+      const item = document.createElement('div');
+      item.className = 'stack-item';
+
+      const isVideo = /\.(mp4|mov)$/i.test(mediaPath);
+      let mediaElement;
+
+      const targetPixelWidth = Math.floor(Math.random() * (maxWidth - minWidth + 1)) + minWidth;
+      const vwRatio = (targetPixelWidth / baseDesktopWidth) * 100;
+
+      const maxLeftVw = Math.max(0, 100 - vwRatio);
+      const leftVw = (Math.random() * maxLeftVw).toFixed(2);
+      item.style.marginLeft = `${leftVw}vw`;
+
+      const applyConstrainedWidth = (naturalWidth) => {
+        if (naturalWidth) {
+          item.style.width = `min(${vwRatio}vw, ${naturalWidth}px)`;
+        } else {
+          item.style.width = `${vwRatio}vw`;
+        }
+      };
+
+      if (isVideo) {
+        mediaElement = document.createElement('video');
+        mediaElement.src = mediaPath;
+        mediaElement.autoplay = true;
+        mediaElement.muted = true;
+        mediaElement.loop = true;
+        mediaElement.playsInline = true;
+        mediaElement.preload = 'auto';
+
+        mediaElement.addEventListener('loadedmetadata', () => {
+          applyConstrainedWidth(mediaElement.videoWidth);
+        });
+      } else {
+        mediaElement = document.createElement('img');
+        mediaElement.src = mediaPath;
+        mediaElement.alt = '';
+        mediaElement.loading = 'lazy';
+
+        if (mediaElement.complete && mediaElement.naturalWidth) {
+          applyConstrainedWidth(mediaElement.naturalWidth);
+        } else {
+          mediaElement.addEventListener('load', () => {
+            applyConstrainedWidth(mediaElement.naturalWidth);
+          });
+        }
+      }
+
+      const rawName = mediaPath.split('/').pop().replace(/\.[^/.]+$/, "");
+      const cleanName = rawName.replace(/[-_]/g, ' ');
+
+      item.dataset.caption = cleanName;
+
+      const caption = document.createElement('span');
+      caption.className = 'hover-caption';
+      caption.textContent = cleanName;
+
+      item.addEventListener('mouseenter', (e) => {
+        if (!document.body.classList.contains('grid-view')) return;
+        gridCursorCaption.textContent = cleanName;
+        gridCursorCaption.classList.add('visible');
+        positionGridCaption(e);
+      });
+
+      item.addEventListener('mousemove', (e) => {
+        if (!document.body.classList.contains('grid-view')) return;
+        positionGridCaption(e);
+      });
+
+      item.addEventListener('mouseleave', () => {
+        gridCursorCaption.classList.remove('visible');
+      });
+
+      item.addEventListener('click', () => {
+        if (!document.body.classList.contains('grid-view')) return;
+
+        gridCursorCaption.classList.remove('visible');
+        document.body.classList.remove('grid-view');
+        viewToggleBtn.textContent = 'Grid';
+
+        requestAnimationFrame(() => {
+          item.scrollIntoView({ behavior: 'instant', block: 'center' });
+          updateCenterCaption();
+        });
+      });
+
+      item.appendChild(mediaElement);
+      item.appendChild(caption);
+      gallery.appendChild(item);
+      stackItems.push(item);
+    });
+
+    function updateGridColumns() {
+      const total = stackItems.length;
+      if (total === 0) return;
+
+      stackItems.forEach(item => item.style.gridColumn = '');
+
+      const w = window.innerWidth;
+      let target, minCols, maxCols;
+
+      if (w <= 768) {
+        target = 3; minCols = 2; maxCols = 4;
+      } else if (w <= 1024) {
+        target = 5; minCols = 4; maxCols = 6;
+      } else {
+        target = 8; minCols = 6; maxCols = 10;
+      }
+
+      let bestCols = null;
+      let smallestDiff = Infinity;
+
+      for (let c = minCols; c <= maxCols; c++) {
+        if (total % c === 0) {
+          const diff = Math.abs(c - target);
+          if (diff < smallestDiff) {
+            smallestDiff = diff;
+            bestCols = c;
+          }
+        }
+      }
+
+      if (!bestCols) {
+        let maxRemainder = -1;
+        for (let c = minCols; c <= maxCols; c++) {
+          const rem = total % c;
+          if (rem > maxRemainder) {
+            maxRemainder = rem;
+            bestCols = c;
+          }
+        }
+
+        const remainder = total % bestCols;
+        if (remainder > 0) {
+          const gcd = (a, b) => b === 0 ? a : gcd(b, a % b);
+          const lcm = (bestCols * remainder) / gcd(bestCols, remainder);
+          const normalSpan = lcm / bestCols;
+          const lastRowSpan = lcm / remainder;
+
+          gallery.style.setProperty('--grid-cols', lcm);
+
+          stackItems.forEach((item, index) => {
+            if (index >= total - remainder) {
+              item.style.gridColumn = `span ${lastRowSpan}`;
+            } else {
+              item.style.gridColumn = `span ${normalSpan}`;
+            }
+          });
+          return;
+        }
+      }
+
+      gallery.style.setProperty('--grid-cols', bestCols);
+    }
+
+    function updateCenterCaption() {
+      if (document.body.classList.contains('grid-view') || window.innerWidth > 768 || stackItems.length === 0) return;
+
+      const viewportCenter = window.innerHeight / 2;
+      let closestItem = null;
+      let minDistance = Infinity;
+
+      stackItems.forEach(item => {
+        const rect = item.getBoundingClientRect();
+        const itemCenter = rect.top + rect.height / 2;
+        const distance = Math.abs(viewportCenter - itemCenter);
+
+        if (distance < minDistance) {
+          minDistance = distance;
+          closestItem = item;
+        }
+      });
+
+      if (closestItem) {
+        mobileCaption.textContent = closestItem.dataset.caption;
+      }
+    }
+
+    window.addEventListener('scroll', updateCenterCaption, { passive: true });
+    window.addEventListener('resize', () => {
+      updateCenterCaption();
+      updateGridColumns();
+    });
+    window.addEventListener('DOMContentLoaded', () => {
+      updateCenterCaption();
+      updateGridColumns();
+    });
+  </script>
+
+</body>
+</html>
